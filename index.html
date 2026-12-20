@@ -273,7 +273,7 @@ let dirty=false,loadedOnce=false,isOrg=location.hash==='#prowadzacy',plan={},las
 
 // ---- server (Google Apps Script) ----
 // Adres wdrożenia Google Apps Script (Wdróż > Aplikacja internetowa):
-const API='https://script.google.com/macros/s/AKfycbyJ1jNzQs6tVJkeyd7k-PEnsygmYRnmBI6C8PuMKIG9fvbm5ea2oktdFL5hAL6v5_nN/exec';
+const API='https://script.google.com/macros/s/AKfycbwmh5gghehcSNvTh2zXZIkMKnUD4a0ZEmaMmTnYRcpe-iRll8sNFaR1wAeXp_k26Gw8/exec';
 const call=async(action,data)=>{if(!/^https:\/\/script\.google\.com\//.test(API))throw new Error('no api');
   const r=action?await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,data})}):await fetch(API+'?t='+Date.now());
   const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j};
