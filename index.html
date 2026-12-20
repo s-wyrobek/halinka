@@ -2,6 +2,8 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Halinka 2.0</title>
 <meta name="claude:search" content="Strona zapisów na zimowy wyjazd w góry Halinka 2.0 od stycznia do marca 2027. Każdy zaznacza w kalendarzu dni: najlepiej, może być albo nie dam rady, wybiera nocleg (domek lub hotel), alkohol oraz aktywności, które chce lub których nie chce robić. Podsumowanie pokazuje najlepsze terminy 2–3 dniowe i wspólny miks aktywności. Coś jak Doodle albo ankieta terminów.">
@@ -129,6 +131,7 @@ table.mx .hl{box-shadow:0 0 0 2px var(--ink)}
   <p class="sub">Możesz wrócić i poprawić odpowiedź w dowolnym momencie.</p>
   <label class="f" for="name">Jak Cię wołać?</label>
   <input type="text" id="name" maxlength="40" placeholder="np. Kasia" autocomplete="nickname">
+  <p class="note">Wpisy (imię, dni, uwagi) widzi każdy, kto ma link. Swój wpis możesz poprawiać z tego samego urządzenia.</p>
   <div class="grid2" style="margin-top:22px">
     <div>
       <h3>Kiedy możesz?</h3>
@@ -170,7 +173,7 @@ table.mx .hl{box-shadow:0 0 0 2px var(--ink)}
   <h2 id="h-org">Panel prowadzącego</h2>
   <p class="sub">Ten widok otwiera się tylko pod adresem z dopiskiem #prowadzacy. Zapis decyzji i usuwanie wpisów wymagają PIN-u ustawionego w skrypcie. Decyzje pojawią się wszystkim na górze strony.</p>
   <label class="f" for="oPin">PIN prowadzącego</label>
-  <input type="text" id="oPin" autocomplete="off" style="max-width:14em;margin-bottom:16px">
+  <input type="password" id="oPin" autocomplete="off" style="max-width:14em;margin-bottom:16px">
   <div class="kpis" id="oKpis"></div>
   <div class="grid2">
     <div>
@@ -253,6 +256,7 @@ const mhead=d=>dn(d)!==1?'':`<div class="mh">${MF[dt(d).getMonth()]}</div>`+DOW.
 const DOW=['Pn','Wt','Śr','Cz','Pt','So','Nd'];
 const DOWL=['niedz.','pon.','wt.','śr.','czw.','pt.','sob.'];
 const ACTS=[['ski','Narty'],['thermal','Termy'],['vodka','Wódka'],['hike','Piesza wyprawa'],['skate','Lodowisko']];
+const ST=x=>(x==='best'||x==='ok'||x==='no')?x:'';
 const LBL={best:'najlepiej',ok:'może być',no:'nie dam rady'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -275,10 +279,11 @@ const call=async(action,data)=>{if(!/^https:\/\/script\.google\.com\//.test(API)
   const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j};
 const keyOf=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
 const getPin=()=>$('oPin').value.trim();
+const myToken=(()=>{try{let t=localStorage.getItem('halinka-token');if(!t){t=(crypto.randomUUID?.()||[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''));localStorage.setItem('halinka-token',t)}return t}catch(e){return ''}})();
 // ---- my form ----
 function drawCal(){
   let h='';
-  for(let d=1;d<=DAYS;d++){const s=me.days[d]||'';
+  for(let d=1;d<=DAYS;d++){const s=ST(me.days[d]);
     h+=mhead(d)+`<button type="button" class="day ${isWe(d)?'we':''} ${s}" data-d="${d}" aria-label="${dn(d)} ${monL(d)}, ${DOWL[dow(d)]}: ${LBL[s]||'brak'}">${dn(d)}</button>`}
   $('cal').innerHTML=h;
 }
@@ -319,9 +324,9 @@ $('saveBtn').addEventListener('click',async()=>{
   if(!me.name){$('status').textContent='Wpisz najpierw, jak Cię wołać.';$('name').focus();return}
   if(!Object.keys(me.days).length){$('status').textContent='Zaznacz chociaż kilka dni w kalendarzu.';return}
     $('saveBtn').disabled=true;$('status').textContent='Zapisuję…';
-  try{const res=await call('save',{name:me.name.slice(0,40),days:me.days,acts:me.acts,stay:me.stay||'',len:me.len||'',drinks:me.drinks||[],other:me.other.slice(0,500)});
+  try{const res=await call('save',{name:me.name.slice(0,40),days:me.days,acts:me.acts,stay:me.stay||'',len:me.len||'',drinks:me.drinks||[],other:me.other.slice(0,500),token:myToken});
     dirty=false;saveLocal();apply(res);$('status').textContent='Zapisane. Dzięki! Żeby poprawić odpowiedź, wpisz to samo imię i zapisz jeszcze raz.'}
-  catch(e){$('status').textContent='Nie udało się zapisać. Sprawdź internet i spróbuj jeszcze raz.'}
+  catch(e){$('status').textContent=/taken/.test(e.message)?'To imię zapisał już ktoś inny (albo Ty na innym urządzeniu). Wybierz inne imię albo poproś prowadzącego o usunięcie starego wpisu.':/full/.test(e.message)?'Lista zapisów jest pełna, daj znać prowadzącemu.':'Nie udało się zapisać. Sprawdź internet i spróbuj jeszcze raz.'}
   $('saveBtn').disabled=false;
 });
 
@@ -331,7 +336,7 @@ function fmt(a,b){if(a===b)return `${dn(a)} ${mon(a)}`;return mon(a)===mon(b)?`$
 function drawSummary(){
   const P=people(),n=P.length;
   // per day counts
-  const c=[];for(let d=1;d<=DAYS;d++){const o={best:0,ok:0,no:0};P.forEach(p=>{const s=p.days?.[d];if(s)o[s]++});c[d]=o}
+  const c=[];for(let d=1;d<=DAYS;d++){const o={best:0,ok:0,no:0};P.forEach(p=>{const s=ST(p.days?.[d]);if(s)o[s]++});c[d]=o}
   // windows
   const W=[];
   for(const len of [3,2])for(let s=1;s+len-1<=DAYS;s++){
@@ -359,7 +364,7 @@ function drawSummary(){
   const inB=d=>best&&d>=best.s&&d<=best.e;
   const D=[...Array(DAYS)].map((_,i)=>i+1);
   let mt='<thead><tr><th class="nm">Osoba</th>'+D.map(d=>`<th class="${isWe(d)?'we':''}">${dn(d)===1?`<small>${mon(d)}</small><br>`:''}${dn(d)}<br>${DOW[(dow(d)+6)%7]}</th>`).join('')+'</tr></thead><tbody>';
-  mt+=P.map(p=>'<tr><th class="nm">'+esc(p.name)+'</th>'+D.map(d=>{const v=p.days?.[d]||'';return `<td class="${v} ${inB(d)?'hl':''}" title="${esc(p.name)}, ${dn(d)} ${mon(d)}: ${LBL[v]||'brak'}">${v==='no'?'✕':''}</td>`}).join('')+'</tr>').join('');
+  mt+=P.map(p=>'<tr><th class="nm">'+esc(p.name)+'</th>'+D.map(d=>{const v=ST(p.days?.[d]);return `<td class="${v} ${inB(d)?'hl':''}" title="${esc(p.name)}, ${dn(d)} ${mon(d)}: ${LBL[v]||'brak'}">${v==='no'?'✕':''}</td>`}).join('')+'</tr>').join('');
   mt+='<tr><th class="nm">Może jechać</th>'+D.map(d=>`<td class="tot">${c[d].best+c[d].ok}</td>`).join('')+'</tr></tbody>';
   $('matrix').innerHTML=n?mt:'<tbody><tr><td class="tot" style="width:auto">Jeszcze nikt się nie zapisał.</td></tr></tbody>';
   const sd=P.filter(p=>p.stay==='domek').length,sh=P.filter(p=>p.stay==='hotel').length;
@@ -445,7 +450,7 @@ async function savePlan(np){
   if(!getPin()){$('oStatus').textContent='Wpisz PIN prowadzącego.';$('oPin').focus();return}
   $('oSave').disabled=true;$('oStatus').textContent='Zapisuję…';
   try{const res=await call('plan',{pin:getPin(),plan:np});apply(res);plan=np;planDirty=false;$('oStatus').textContent='Zapisane, wszyscy widzą decyzję.';drawFinal();drawOrg()}
-  catch(e){$('oStatus').textContent=/pin/i.test(e.message)?'Zły PIN.':'Nie udało się zapisać decyzji.'}
+  catch(e){$('oStatus').textContent=/locked/.test(e.message)?'Za dużo błędnych prób PIN-u, spróbuj za 15 minut.':/pin/i.test(e.message)?'Zły PIN.':'Nie udało się zapisać decyzji.'}
   $('oSave').disabled=false;
 }
 $('oSave').addEventListener('click',()=>savePlan({date:$('oDate').value,stay:$('oStay').value,place:$('oPlace').value.trim().slice(0,80),
