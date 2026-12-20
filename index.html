@@ -150,6 +150,10 @@ table.mx tfoot th.nm{z-index:4}
  .kpi b{font-size:22px}
  .mrow{grid-template-columns:minmax(0,7em) minmax(0,1fr) 6.5em;font-size:14px}
 }
+.who{display:flex;flex-wrap:wrap;gap:4px}
+.pw{display:inline-block;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 9px;border-radius:99px;font-size:13px;font-weight:600;color:#fff;background:var(--best)}
+.pw.ok{background:var(--ok);color:#3a2a00}.pw.no{background:var(--no);text-decoration:line-through}.pw.na{background:transparent;color:var(--mute);border:1px dashed var(--line)}
+.win .n{font:800 18px Archivo,sans-serif;color:var(--ink);text-align:right;line-height:1.1}.win .n small{display:block;font:500 12px Inter;color:var(--mute)}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;margin:2px}
 .pill.go{background:var(--best);color:#fff}.pill.mx{background:var(--ok);color:#3a2a00}.pill.st{background:var(--no);color:#fff}
 .people{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -293,6 +297,7 @@ nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
 <section class="card" aria-labelledby="h-sum">
   <h2 id="h-sum">Najlepsze terminy</h2>
   <p class="sub" id="sumSub">Kolejne 2–3 dni, w których najwięcej osób może jechać. Liczy się: nikt z tych osób nie ma „nie dam rady”, a „najlepiej” waży więcej niż „może być”.</p>
+  <p class="legend" style="margin:-8px 0 12px"><span><span class="sw best"></span>wszystkie dni najlepiej</span><span><span class="sw ok"></span>może, część dni „może być”</span><span><span class="sw no"></span>nie da rady</span><span><span class="sw clr"></span>brak odpowiedzi</span></p>
   <div id="wins"></div>
   <h3 style="margin:26px 0 4px">Mapa dostępności</h3>
   <p class="legend"><span>Im ciemniejszy zielony, tym więcej osób może jechać. Liczba to osoby, które mogą jechać tego dnia. Ramka to najlepszy termin.</span></p>
@@ -411,10 +416,10 @@ function drawSummary(){
   // windows
   const W=[];
   for(const len of [3,2])for(let s=1;s+len-1<=DAYS;s++){
-    let can=[],score=0;
-    P.forEach(p=>{let ok=true,sc=0;for(let d=s;d<s+len;d++){const v=p.days?.[d];if(v==='no'||!v){ok=false;break}sc+=v==='best'?2:1}
-      if(ok){can.push(p.name);score+=sc}});
-    W.push({s,e:s+len-1,len,can,score});
+    let can=[],score=0,who=[];
+    P.forEach(p=>{let st='best',sc=0;for(let d=s;d<s+len;d++){const v=ST(p.days?.[d]);if(v==='no'){st='no';break}if(!v){st='';continue}if(v==='ok'&&st==='best')st='ok';sc+=v==='best'?2:1}
+      if(st==='best'||st==='ok'){can.push(p.name);score+=sc}who.push([p.name,st])});
+    W.push({s,e:s+len-1,len,can,score,who});
   }
   W.sort((a,b)=>b.can.length-a.can.length||b.score-a.score||b.len-a.len||a.s-b.s);
   const top=[],used=new Set();
@@ -422,9 +427,10 @@ function drawSummary(){
     if(clash)continue;top.push(w);for(let d=w.s;d<=w.e;d++)used.add(d);if(top.length>=5)break}
   $('sumSub').textContent= n? `${n} ${n===1?'osoba':n<5?'osoby':'osób'} w zapisach. Liczą się kolejne 2–3 dni bez żadnego „nie dam rady” i bez pustych dni, a „najlepiej” waży więcej niż „może być”.`:'Jeszcze nikt się nie zapisał. Gdy pojawią się odpowiedzi, tutaj wyskoczą najlepsze terminy.';
   $('wins').innerHTML= top.length? top.map((w,i)=>{const pct=n?Math.round(w.can.length/n*100):0;const bp=Math.round(w.score/2/w.len/Math.max(1,w.can.length)*pct);
+    const ord={best:0,ok:1,'':2,no:3};
     return `<div class="win ${i?'':'top'}"><div><b>${esc(fmt(w.s,w.e))}</b><div class="note">${w.len} dni, ${DOWL[dow(w.s)]}–${DOWL[dow(w.e)]}</div></div>
-      <div><div class="bar" title="${pct}% ekipy"><i style="width:${bp}%;background:var(--best)"></i><i style="width:${pct-bp}%;background:var(--ok)"></i></div>
-      <div class="note">${esc(w.can.join(', '))}</div></div><div class="n">${w.can.length}/${n}</div></div>`}).join('')
+      <div class="who">${w.who.slice().sort((a,b)=>ord[a[1]]-ord[b[1]]).map(([nm,st])=>`<span class="pw ${st||'na'}" title="${esc(nm)}: ${st==='best'?'najlepiej':st==='ok'?'może być':st==='no'?'nie da rady':'brak odpowiedzi'}">${esc(nm)}</span>`).join('')}</div>
+      <div class="n">${w.can.length}/${n}<small>może</small></div></div>`}).join('')
     : `<p class="note">${n?'Nie ma jeszcze terminu, który pasuje komukolwiek przez 2 dni z rzędu.':'Brak danych.'}</p>`;
   const best=top[0];lastTop=top;
   const inB=d=>!!best&&d>=best.s&&d<=best.e;
