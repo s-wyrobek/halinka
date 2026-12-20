@@ -43,6 +43,7 @@ textarea{min-height:80px;resize:vertical}
 .sw.best{background:var(--best)}.sw.ok{background:var(--ok)}.sw.no{background:var(--no)}.sw.clr{border:2px dashed var(--line)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .mh{grid-column:1/-1;font:800 20px Archivo,sans-serif;margin:14px 0 2px}.cal .mh:first-child{margin-top:0}
+.cal .clrm{grid-column:1/-1;justify-self:start;margin-top:6px;font-size:14px}
 .cal .dh{font-size:13px;color:var(--mute);text-align:center;font-weight:600}
 .day{aspect-ratio:1/1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Archivo,sans-serif;cursor:pointer;position:relative;display:flex;align-items:flex-start;justify-content:flex-start;padding:6px 8px;touch-action:manipulation}
 .day.we{background:light-dark(#e8eff6,#1c2a37)}
@@ -284,7 +285,7 @@ const myToken=(()=>{try{let t=localStorage.getItem('halinka-token');if(!t){t=(cr
 function drawCal(){
   let h='';
   for(let d=1;d<=DAYS;d++){const s=ST(me.days[d]);
-    h+=mhead(d)+`<button type="button" class="day ${isWe(d)?'we':''} ${s}" data-d="${d}" aria-label="${dn(d)} ${monL(d)}, ${DOWL[dow(d)]}: ${LBL[s]||'brak'}">${dn(d)}</button>`}
+    h+=mhead(d)+`<button type="button" class="day ${isWe(d)?'we':''} ${s}" data-d="${d}" aria-label="${dn(d)} ${monL(d)}, ${DOWL[dow(d)]}: ${LBL[s]||'brak'}">${dn(d)}</button>`+((d===DAYS||dn(d+1)===1)?`<button type="button" class="btn clrm" data-mo="${dt(d).getMonth()}">Wyczyść ${['styczeń','luty','marzec'][dt(d).getMonth()]}</button>`:'')}
   $('cal').innerHTML=h;
 }
 function drawLen(){$('lenSel').innerHTML=Object.entries(LENS).map(([k,l])=>`<button type="button" class="y" data-l="${k}" aria-pressed="${me.len===k}">${l}</button>`).join('')}
@@ -304,7 +305,8 @@ $('name').value=me.name;$('other').value=me.other;
 
 document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   mode=b.dataset.m;document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-$('cal').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;const d=b.dataset.d;
+$('cal').addEventListener('click',e=>{const c=e.target.closest('.clrm');if(c){const m=+c.dataset.mo;for(let d=1;d<=DAYS;d++)if(dt(d).getMonth()===m)delete me.days[d];drawCal();touch();return}
+  const b=e.target.closest('.day');if(!b)return;const d=b.dataset.d;
   const nv=(me.days[d]===mode)?'':mode; if(nv)me.days[d]=nv;else delete me.days[d];
   b.className=`day ${isWe(+d)?'we':''} ${nv}`;b.setAttribute('aria-label',`${dn(+d)} ${monL(+d)}, ${DOWL[dow(+d)]}: ${LBL[nv]||'brak'}`);touch()});
 $('wkBest').addEventListener('click',()=>{for(let d=1;d<=DAYS;d++)if(dow(d)===5||isWe(d))me.days[d]='best';drawCal();touch()});
