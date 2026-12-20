@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halinka 2.0</title>
+<meta name="claude:search" content="Strona zapisów na zimowy wyjazd w góry Halinka 2.0 od stycznia do marca 2027. Każdy zaznacza w kalendarzu dni: najlepiej, może być albo nie dam rady, wybiera nocleg (domek lub hotel), alkohol oraz aktywności, które chce lub których nie chce robić. Podsumowanie pokazuje najlepsze terminy 2–3 dniowe i wspólny miks aktywności. Coś jak Doodle albo ankieta terminów.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7fa,#0f161d);--card:light-dark(#ffffff,#17212b);--ink:light-dark(#13202b,#e8eef3);--mute:light-dark(#5a6b78,#9fb0bd);--line:light-dark(#d9e2e9,#2a3846);
+--best:#16a34a;--ok:#f5b301;--no:#dc2626;--sky:light-dark(#1f4f80,#14283d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,52px);font-weight:800;color:#fff}
+h2{font-size:clamp(24px,3.4vw,32px);font-weight:800;margin-bottom:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--sky);color:#fff;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1;padding-top:36px;padding-bottom:150px}
+header p{max-width:60ch;color:#d6e4f0;margin:12px 0 0}
+header svg{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:170px}
+.marker{display:inline-flex;flex-direction:column;width:34px;height:24px;border-radius:3px;overflow:hidden;vertical-align:middle;margin-right:12px;box-shadow:0 0 0 2px #fff}
+.marker i{flex:1;background:#fff}.marker i:nth-child(2){background:var(--no)}
+.tag{display:inline-block;background:#ffffff22;border-radius:99px;padding:4px 12px;font-size:14px;margin-top:14px}
+main .wrap{display:grid;gap:28px;padding-top:28px;padding-bottom:60px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.sub{color:var(--mute);margin:0 0 16px}
+label.f{display:block;font-weight:600;margin-bottom:6px}
+input[type=text],textarea{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid #2f6fb0;outline-offset:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.modes button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.modes button[aria-pressed=true]{border-color:var(--ink)}
+.sw{width:16px;height:16px;border-radius:4px;display:inline-block}
+.sw.best{background:var(--best)}.sw.ok{background:var(--ok)}.sw.no{background:var(--no)}.sw.clr{border:2px dashed var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .mh{grid-column:1/-1;font:800 20px Archivo,sans-serif;margin:14px 0 2px}.cal .mh:first-child{margin-top:0}
+.cal .dh{font-size:13px;color:var(--mute);text-align:center;font-weight:600}
+.day{aspect-ratio:1/1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Archivo,sans-serif;cursor:pointer;position:relative;display:flex;align-items:flex-start;justify-content:flex-start;padding:6px 8px;touch-action:manipulation}
+.day.we{background:light-dark(#e8eff6,#1c2a37)}
+.day.best{background:var(--best);color:#fff;border-color:var(--best)}
+.day.ok{background:var(--ok);color:#3a2a00;border-color:var(--ok)}
+.day.no{background:var(--no);color:#fff;border-color:var(--no);text-decoration:line-through}
+.day small{position:absolute;right:6px;bottom:4px;font:500 11px Inter;opacity:.85}
+.acts{display:grid;gap:8px}
+.act{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+.act span{font-weight:500}
+.tri{display:flex;gap:4px;flex:none}
+.tri button{min-width:44px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter;cursor:pointer;padding:0 10px}
+.tri button[aria-pressed=true].y{background:var(--best);color:#fff;border-color:var(--best)}
+.tri button[aria-pressed=true].m{background:var(--line)}
+.tri button[aria-pressed=true].n{background:var(--no);color:#fff;border-color:var(--no)}
+.save{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.btn.primary{background:var(--no);border-color:var(--no);color:#fff}
+.status{color:var(--mute);font-size:14px}
+.win{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.win b{font-family:Archivo;font-size:18px}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.win .n{font-size:14px;color:var(--mute);text-align:right}
+.win.top b{color:var(--no)}
+.heat .day{cursor:default}
+.heat .day .pp{position:absolute;left:6px;right:6px;bottom:6px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}
+.mix{display:grid;gap:6px}
+.mrow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:15px}
+.mrow .bar{height:12px}
+.drinks{display:flex;flex-wrap:wrap;gap:8px}.drinks button{font:600 15px Inter;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.drinks button[aria-pressed=true]{background:var(--best);border-color:var(--best);color:#fff}
+.final{margin-top:14px;background:#fff;color:#13202b;border-radius:12px;padding:12px 16px;display:inline-block;max-width:100%;font-weight:600}
+.final b{color:var(--no)}
+select{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.org{border:2px solid var(--ink)}
+table.list{border-collapse:collapse;width:100%;font-size:15px}
+table.list th,table.list td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.list th{font-size:13px;color:var(--mute)}
+.del{min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid var(--no);background:transparent;color:var(--no);font:600 14px Inter;cursor:pointer}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;margin:2px}
+.pill.go{background:var(--best);color:#fff}.pill.mx{background:var(--ok);color:#3a2a00}.pill.st{background:var(--no);color:#fff}
+.people{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.people span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px}
+.note{font-size:13px;color:var(--mute)}
+.notes{margin:0;padding-left:18px}
+.notes li{margin:4px 0}
+nav.tabs{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.tabs .wrap{display:flex;gap:6px;padding-top:8px;padding-bottom:8px}
+nav.tabs a{font:600 15px Inter;color:var(--ink);text-decoration:none;padding:10px 16px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--bg);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font:800 clamp(24px,3vw,32px)/1.1 Archivo}
+.kpi span{color:var(--mute);font-size:14px}
+table.mx{border-collapse:separate;border-spacing:2px;font-size:13px}
+table.mx th{font-weight:600;color:var(--mute);text-align:center;padding:2px;min-width:26px}
+table.mx th.nm{text-align:left;color:var(--ink);white-space:nowrap;padding-right:10px;position:sticky;left:0;background:var(--card);font-size:14px}
+table.mx th.we{color:var(--ink);background:light-dark(#e8eff6,#1c2a37);border-radius:4px}
+table.mx td{width:26px;height:26px;border-radius:5px;background:var(--bg);border:1px solid var(--line);text-align:center;font-weight:700;color:#fff}
+table.mx td.best{background:var(--best);border-color:var(--best)}
+table.mx td.ok{background:var(--ok);border-color:var(--ok);color:#3a2a00}
+table.mx td.no{background:var(--no);border-color:var(--no)}
+table.mx td.tot{background:transparent;border:0;color:var(--ink);font-weight:600}
+table.mx .hl{box-shadow:0 0 0 2px var(--ink)}
+@media(prefers-reduced-motion:no-preference){.day,.tri button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1><span class="marker" aria-hidden="true"><i></i><i></i><i></i></span>Halinka 2.0</h1>
+    <p>Zimowy wypad w góry na 2–3 dni, między styczniem a marcem 2027. Zaznacz w kalendarzu, kiedy pasuje Ci najlepiej, kiedy może być i kiedy nie dasz rady. Potem wybierz, co chcesz robić, a czego nie. Poniżej od razu widać najlepsze terminy i wspólny plan.</p>
+    <span class="tag" id="conn">Łączenie z zapisami…</span>
+    <div class="final" id="final" hidden></div>
+  </div>
+  <svg viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 170 L0 120 L140 50 L230 105 L360 20 L470 95 L560 60 L700 130 L820 35 L940 100 L1050 55 L1200 115 L1200 170Z" fill="#c9d9e8"/>
+    <path d="M360 20 L322 48 L345 44 L360 58 L378 45 L398 50Z M820 35 L786 60 L806 57 L822 70 L838 58 L858 62Z M140 50 L112 66 L132 64 L146 74 L160 66Z" fill="#fff"/>
+    <path d="M0 170 L0 145 L90 110 L200 150 L320 95 L440 140 L600 100 L760 150 L900 105 L1040 145 L1200 120 L1200 170Z" fill="var(--bg)"/>
+  </svg>
+</header>
+<nav class="tabs" aria-label="Widoki"><div class="wrap"><a href="#zapis" id="tabForm">Zapisz się</a><a href="#dashboard" id="tabDash">Dashboard terminów</a><a href="#prowadzacy" id="tabOrg" hidden>Prowadzący</a></div></nav>
+<main><div class="wrap">
+
+<section class="card" id="vForm" aria-labelledby="h-form">
+  <h2 id="h-form">Twój zapis</h2>
+  <p class="sub">Możesz wrócić i poprawić odpowiedź w dowolnym momencie.</p>
+  <label class="f" for="name">Jak Cię wołać?</label>
+  <input type="text" id="name" maxlength="40" placeholder="np. Kasia" autocomplete="nickname">
+  <div class="grid2" style="margin-top:22px">
+    <div>
+      <h3>Kiedy możesz?</h3>
+      <p class="note">Wybierz tryb i klikaj dni. Kliknięcie dnia w tym samym trybie czyści go.</p>
+      <div class="modes" role="group" aria-label="Tryb zaznaczania">
+        <button type="button" data-m="best" aria-pressed="true"><span class="sw best"></span>Najlepiej</button>
+        <button type="button" data-m="ok" aria-pressed="false"><span class="sw ok"></span>Może być</button>
+        <button type="button" data-m="no" aria-pressed="false"><span class="sw no"></span>Nie dam rady</button>
+        <button type="button" data-m="" aria-pressed="false"><span class="sw clr"></span>Wyczyść</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="save" style="margin-top:10px">
+        <button type="button" class="btn" id="wkBest">Wszystkie weekendy: najlepiej</button>
+        <button type="button" class="btn" id="restOk">Reszta: może być</button>
+      </div>
+    </div>
+    <div>
+      <h3>Ile dni Ci pasuje?</h3>
+      <div class="tri" id="lenSel" role="group" aria-label="Długość wyjazdu" style="margin:8px 0 22px"></div>
+      <h3>Gdzie śpimy?</h3>
+      <div class="tri" id="stay" role="group" aria-label="Nocleg" style="margin:8px 0 22px"></div>
+      <h3>Co chcesz robić?</h3>
+      <p class="note">Chcę, obojętne albo nie chcę.</p>
+      <div class="acts" id="acts"></div>
+      <h3 style="margin-top:22px">Co pijemy?</h3>
+      <p class="note">Zaznacz wszystko, co pijesz.</p>
+      <div class="drinks" id="drinks" role="group" aria-label="Alkohol"></div>
+      <label class="f" for="other" style="margin-top:14px">Coś jeszcze? Pomysły, ograniczenia, budżet</label>
+      <textarea id="other" maxlength="500" placeholder="np. mam auto na 4 osoby, nie jem mięsa"></textarea>
+    </div>
+  </div>
+  <div class="save">
+    <button type="button" class="btn primary" id="saveBtn">Zapisz moją odpowiedź</button>
+    <span class="status" id="status" role="status"></span>
+  </div>
+</section>
+
+<section class="card org" id="vOrg" aria-labelledby="h-org" hidden>
+  <h2 id="h-org">Panel prowadzącego</h2>
+  <p class="sub">Ten widok otwiera się tylko pod adresem z dopiskiem #prowadzacy. Zapis decyzji i usuwanie wpisów wymagają PIN-u ustawionego w skrypcie. Decyzje pojawią się wszystkim na górze strony.</p>
+  <label class="f" for="oPin">PIN prowadzącego</label>
+  <input type="text" id="oPin" autocomplete="off" style="max-width:14em;margin-bottom:16px">
+  <div class="kpis" id="oKpis"></div>
+  <div class="grid2">
+    <div>
+      <h3>Decyzja</h3>
+      <label class="f" for="oDate" style="margin-top:10px">Termin</label>
+      <select id="oDate"></select>
+      <label class="f" for="oStay" style="margin-top:12px">Nocleg</label>
+      <select id="oStay"><option value="">Jeszcze nie wiadomo</option><option value="domek">Domek</option><option value="hotel">Hotel</option></select>
+      <label class="f" for="oPlace" style="margin-top:12px">Miejsce</label>
+      <input type="text" id="oPlace" maxlength="80" placeholder="np. Zakopane, Szczyrk">
+      <p class="f" style="margin:14px 0 6px">Plan aktywności</p>
+      <div class="drinks" id="oActs"></div>
+      <div class="save">
+        <button type="button" class="btn primary" id="oSave">Zapisz decyzję</button>
+        <button type="button" class="btn" id="oClear">Cofnij decyzję</button>
+        <span class="status" id="oStatus" role="status"></span>
+      </div>
+    </div>
+    <div>
+      <h3>Kogo brakuje?</h3>
+      <label class="f" for="oExp" style="margin-top:10px">Lista ekipy, jedna osoba w linii</label>
+      <textarea id="oExp" placeholder="Kasia&#10;Bartek&#10;Ola"></textarea>
+      <div id="oMiss" style="margin-top:8px"></div>
+      <h3 style="margin-top:18px">Zakupy alkoholu (szacunek)</h3>
+      <div id="oShop"></div>
+      <p class="note">Na osobę i dzień: piwo 3 puszki, wódka 0,25 l, wino pół butelki, whiskey 0,1 l.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:20px">Wpisy</h3>
+  <div class="scroll"><table class="list stack" id="oList"></table></div>
+  <h3 style="margin-top:20px">Podsumowanie do wysłania</h3>
+  <textarea id="oText" readonly style="min-height:180px"></textarea>
+  <div class="save"><button type="button" class="btn" id="oCopy">Kopiuj na WhatsAppa</button><span class="status" id="oCopySt" role="status"></span></div>
+</section>
+
+<section class="card" id="vDash" aria-labelledby="h-dash">
+  <h2 id="h-dash">Dashboard terminów</h2>
+  <p class="sub">Wszystkie odpowiedzi na żywo, dzień po dniu. Ramka zaznacza najlepszy termin.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="scroll"><table class="mx" id="matrix"></table></div>
+  <p class="note" style="margin-top:8px"><span class="sw best"></span> najlepiej &nbsp; <span class="sw ok"></span> może być &nbsp; <span class="sw no"></span> nie dam rady &nbsp; <span class="sw clr"></span> brak odpowiedzi. Ostatni wiersz: ile osób może danego dnia (zielone + żółte).</p>
+</section>
+
+<section class="card" aria-labelledby="h-sum">
+  <h2 id="h-sum">Najlepsze terminy</h2>
+  <p class="sub" id="sumSub">Kolejne 2–3 dni, w których najwięcej osób może jechać. Liczy się: nikt z tych osób nie ma „nie dam rady”, a „najlepiej” waży więcej niż „może być”.</p>
+  <div class="grid2">
+    <div id="wins"></div>
+    <div>
+      <h3 style="margin-bottom:10px">Mapa styczeń–marzec</h3>
+      <div class="cal heat" id="heat"></div>
+      <p class="note">Pasek w dniu: <span class="sw best"></span> najlepiej, <span class="sw ok"></span> może być, <span class="sw no"></span> nie da rady.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="h-mix">
+  <h2 id="h-mix">Miks aktywności</h2>
+  <p class="sub">Co ekipa chce robić. Pewniaki to rzeczy, których nikt nie skreślił. Do dogadania to te, które dzielą grupę.</p>
+  <div id="mixTop"></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="mix" id="mix"></div>
+    <div>
+      <h3 style="margin-bottom:8px">Kto się zapisał</h3>
+      <div class="people" id="people"></div>
+      <h3 style="margin:18px 0 8px">Uwagi</h3>
+      <ul class="notes" id="notes"></ul>
+    </div>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+{
+const Y=2027,M=0,DAYS=90;
+const MN=['sty','lut','mar'],MNL=['stycznia','lutego','marca'],MF=['Styczeń','Luty','Marzec'];
+const dt=d=>new Date(Y,M,d),dn=d=>dt(d).getDate(),mon=d=>MN[dt(d).getMonth()],monL=d=>MNL[dt(d).getMonth()];
+const mhead=d=>dn(d)!==1?'':`<div class="mh">${MF[dt(d).getMonth()]}</div>`+DOW.map(x=>`<div class="dh">${x}</div>`).join('')+'<div></div>'.repeat((dt(d).getDay()+6)%7);
+const DOW=['Pn','Wt','Śr','Cz','Pt','So','Nd'];
+const DOWL=['niedz.','pon.','wt.','śr.','czw.','pt.','sob.'];
+const ACTS=[['ski','Narty'],['thermal','Termy'],['vodka','Wódka'],['hike','Piesza wyprawa'],['skate','Lodowisko']];
+const LBL={best:'najlepiej',ok:'może być',no:'nie dam rady'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dow=d=>new Date(Y,M,d).getDay();
+const isWe=d=>[0,6].includes(dow(d));
+
+let mode='best';
+let me={name:'',days:{},acts:{},other:'',stay:'',drinks:[],len:''};
+const DRINKS=[['vclean','Wódka czysta'],['vflav','Wódka smakowa'],['beer','Piwo'],['whisky','Whiskey'],['wine','Wino']];
+const LENS={'2':'2 dni','3':'3 dni','23':'2 lub 3 dni'};
+const STAY={domek:'Domek',hotel:'Hotel','':'Obojętne'};
+let all={};          // id -> response
+let dirty=false,loadedOnce=false,isOrg=location.hash==='#prowadzacy',plan={},lastTop=[],planDirty=false;
+
+// ---- server (Google Apps Script) ----
+// Adres wdrożenia Google Apps Script (Wdróż > Aplikacja internetowa):
+const API='WKLEJ_TUTAJ_ADRES_APPS_SCRIPT';
+const call=async(action,data)=>{if(!/^https:\/\/script\.google\.com\//.test(API))throw new Error('no api');
+  const r=action?await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,data})}):await fetch(API+'?t='+Date.now());
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j};
+const keyOf=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+const getPin=()=>$('oPin').value.trim();
+// ---- my form ----
+function drawCal(){
+  let h='';
+  for(let d=1;d<=DAYS;d++){const s=me.days[d]||'';
+    h+=mhead(d)+`<button type="button" class="day ${isWe(d)?'we':''} ${s}" data-d="${d}" aria-label="${dn(d)} ${monL(d)}, ${DOWL[dow(d)]}: ${LBL[s]||'brak'}">${dn(d)}</button>`}
+  $('cal').innerHTML=h;
+}
+function drawLen(){$('lenSel').innerHTML=Object.entries(LENS).map(([k,l])=>`<button type="button" class="y" data-l="${k}" aria-pressed="${me.len===k}">${l}</button>`).join('')}
+function drawStay(){$('stay').innerHTML=Object.entries(STAY).map(([k,l])=>`<button type="button" class="${k?'y':'m'}" data-s="${k}" aria-pressed="${(me.stay||'')===k}">${l}</button>`).join('')}
+function drawDrinks(){const m=me.drinks||[];$('drinks').innerHTML=DRINKS.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${m.includes(k)}">${l}</button>`).join('')}
+function drawActs(){
+  $('acts').innerHTML=ACTS.map(([k,l])=>{const v=me.acts[k]||'';
+    return `<div class="act"><span>${l}</span><div class="tri" role="group" aria-label="${l}">
+    <button type="button" class="y" data-a="${k}" data-v="yes" aria-pressed="${v==='yes'}">Chcę</button>
+    <button type="button" class="m" data-a="${k}" data-v="" aria-pressed="${!v}">Obojętne</button>
+    <button type="button" class="n" data-a="${k}" data-v="no" aria-pressed="${v==='no'}">Nie</button></div></div>`}).join('');
+}
+function touch(){dirty=true;$('status').textContent='Masz niezapisane zmiany.';saveLocal()}
+function saveLocal(){try{localStorage.setItem('wyjazd-draft',JSON.stringify(me))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('wyjazd-draft')||'null');if(d)me={...me,...d}}catch(e){}
+$('name').value=me.name;$('other').value=me.other;
+
+document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  mode=b.dataset.m;document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('cal').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;const d=b.dataset.d;
+  const nv=(me.days[d]===mode)?'':mode; if(nv)me.days[d]=nv;else delete me.days[d];
+  b.className=`day ${isWe(+d)?'we':''} ${nv}`;b.setAttribute('aria-label',`${dn(+d)} ${monL(+d)}, ${DOWL[dow(+d)]}: ${LBL[nv]||'brak'}`);touch()});
+$('wkBest').addEventListener('click',()=>{for(let d=1;d<=DAYS;d++)if(dow(d)===5||isWe(d))me.days[d]='best';drawCal();touch()});
+$('restOk').addEventListener('click',()=>{for(let d=1;d<=DAYS;d++)if(!me.days[d])me.days[d]='ok';drawCal();touch()});
+$('drinks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,m=me.drinks||[];
+  me.drinks=m.includes(k)?m.filter(x=>x!==k):[...m,k];b.setAttribute('aria-pressed',me.drinks.includes(k));touch()});
+$('lenSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;me.len=me.len===b.dataset.l?'':b.dataset.l;drawLen();touch()});
+$('stay').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;me.stay=b.dataset.s;drawStay();touch()});
+$('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v)me.acts[b.dataset.a]=b.dataset.v;else delete me.acts[b.dataset.a];
+  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));touch()});
+$('name').addEventListener('input',e=>{me.name=e.target.value;touch()});
+$('other').addEventListener('input',e=>{me.other=e.target.value;touch()});
+
+$('saveBtn').addEventListener('click',async()=>{
+  me.name=$('name').value.trim();
+  if(!me.name){$('status').textContent='Wpisz najpierw, jak Cię wołać.';$('name').focus();return}
+  if(!Object.keys(me.days).length){$('status').textContent='Zaznacz chociaż kilka dni w kalendarzu.';return}
+    $('saveBtn').disabled=true;$('status').textContent='Zapisuję…';
+  try{const res=await call('save',{name:me.name.slice(0,40),days:me.days,acts:me.acts,stay:me.stay||'',len:me.len||'',drinks:me.drinks||[],other:me.other.slice(0,500)});
+    dirty=false;saveLocal();apply(res);$('status').textContent='Zapisane. Dzięki! Żeby poprawić odpowiedź, wpisz to samo imię i zapisz jeszcze raz.'}
+  catch(e){$('status').textContent='Nie udało się zapisać. Sprawdź internet i spróbuj jeszcze raz.'}
+  $('saveBtn').disabled=false;
+});
+
+// ---- summary ----
+function people(){return Object.values(all).filter(r=>r&&r.name)}
+function fmt(a,b){if(a===b)return `${dn(a)} ${mon(a)}`;return mon(a)===mon(b)?`${dn(a)}–${dn(b)} ${mon(b)}`:`${dn(a)} ${mon(a)} – ${dn(b)} ${mon(b)}`}
+function drawSummary(){
+  const P=people(),n=P.length;
+  // per day counts
+  const c=[];for(let d=1;d<=DAYS;d++){const o={best:0,ok:0,no:0};P.forEach(p=>{const s=p.days?.[d];if(s)o[s]++});c[d]=o}
+  // windows
+  const W=[];
+  for(const len of [3,2])for(let s=1;s+len-1<=DAYS;s++){
+    let can=[],score=0;
+    P.forEach(p=>{let ok=true,sc=0;for(let d=s;d<s+len;d++){const v=p.days?.[d];if(v==='no'||!v){ok=false;break}sc+=v==='best'?2:1}
+      if(ok){can.push(p.name);score+=sc}});
+    W.push({s,e:s+len-1,len,can,score});
+  }
+  W.sort((a,b)=>b.can.length-a.can.length||b.score-a.score||b.len-a.len||a.s-b.s);
+  const top=[],used=new Set();
+  for(const w of W){if(!w.can.length)break;let clash=false;for(let d=w.s;d<=w.e;d++)if(used.has(d))clash=true;
+    if(clash)continue;top.push(w);for(let d=w.s;d<=w.e;d++)used.add(d);if(top.length>=5)break}
+  $('sumSub').textContent= n? `${n} ${n===1?'osoba':n<5?'osoby':'osób'} w zapisach. Liczą się kolejne 2–3 dni bez żadnego „nie dam rady” i bez pustych dni, a „najlepiej” waży więcej niż „może być”.`:'Jeszcze nikt się nie zapisał. Gdy pojawią się odpowiedzi, tutaj wyskoczą najlepsze terminy.';
+  $('wins').innerHTML= top.length? top.map((w,i)=>{const pct=n?Math.round(w.can.length/n*100):0;const bp=Math.round(w.score/2/w.len/Math.max(1,w.can.length)*pct);
+    return `<div class="win ${i?'':'top'}"><div><b>${esc(fmt(w.s,w.e))}</b><div class="note">${w.len} dni, ${DOWL[dow(w.s)]}–${DOWL[dow(w.e)]}</div></div>
+      <div><div class="bar" title="${pct}% ekipy"><i style="width:${bp}%;background:var(--best)"></i><i style="width:${pct-bp}%;background:var(--ok)"></i></div>
+      <div class="note">${esc(w.can.join(', '))}</div></div><div class="n">${w.can.length}/${n}</div></div>`}).join('')
+    : `<p class="note">${n?'Nie ma jeszcze terminu, który pasuje komukolwiek przez 2 dni z rzędu.':'Brak danych.'}</p>`;
+  let h='';
+  const best=top[0];lastTop=top;
+  for(let d=1;d<=DAYS;d++){const o=c[d],t=Math.max(1,n);const hl=best&&d>=best.s&&d<=best.e;
+    h+=mhead(d)+`<div class="day ${isWe(d)?'we':''}" style="${hl?'box-shadow:0 0 0 3px var(--ink) inset':''}" title="${dn(d)} ${mon(d)}: najlepiej ${o.best}, może być ${o.ok}, nie ${o.no}">${dn(d)}
+      <span class="pp"><i style="width:${o.best/t*100}%;background:var(--best)"></i><i style="width:${o.ok/t*100}%;background:var(--ok)"></i><i style="width:${o.no/t*100}%;background:var(--no)"></i></span></div>`}
+  $('heat').innerHTML=h;
+  const inB=d=>best&&d>=best.s&&d<=best.e;
+  const D=[...Array(DAYS)].map((_,i)=>i+1);
+  let mt='<thead><tr><th class="nm">Osoba</th>'+D.map(d=>`<th class="${isWe(d)?'we':''}">${dn(d)===1?`<small>${mon(d)}</small><br>`:''}${dn(d)}<br>${DOW[(dow(d)+6)%7]}</th>`).join('')+'</tr></thead><tbody>';
+  mt+=P.map(p=>'<tr><th class="nm">'+esc(p.name)+'</th>'+D.map(d=>{const v=p.days?.[d]||'';return `<td class="${v} ${inB(d)?'hl':''}" title="${esc(p.name)}, ${dn(d)} ${mon(d)}: ${LBL[v]||'brak'}">${v==='no'?'✕':''}</td>`}).join('')+'</tr>').join('');
+  mt+='<tr><th class="nm">Może jechać</th>'+D.map(d=>`<td class="tot">${c[d].best+c[d].ok}</td>`).join('')+'</tr></tbody>';
+  $('matrix').innerHTML=n?mt:'<tbody><tr><td class="tot" style="width:auto">Jeszcze nikt się nie zapisał.</td></tr></tbody>';
+  const sd=P.filter(p=>p.stay==='domek').length,sh=P.filter(p=>p.stay==='hotel').length;
+  const stayTxt=n?(sd>sh?'Domek':sh>sd?'Hotel':'Remis'):'—';
+  const freeAll=D.filter(d=>n&&c[d].best+c[d].ok===n).length;
+  $('kpis').innerHTML=[
+    [n,'osób w zapisach'],
+    [best?fmt(best.s,best.e):'—','najlepszy termin'],
+    [best?`${best.can.length}/${n}`:'—','może jechać w tym terminie'],
+    [freeAll,'dni, w które może każdy'],
+    [stayTxt,`nocleg: domek ${sd}, hotel ${sh}, obojętne ${n-sd-sh}`]
+  ].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+
+  // activities
+  const A=ACTS.map(([k,l])=>{let y=0,no=0;P.forEach(p=>{const v=p.acts?.[k];if(v==='yes')y++;if(v==='no')no++});return {k,l,y,no}})
+    .sort((a,b)=>(b.y-b.no)-(a.y-a.no)||b.y-a.y);
+  const go=A.filter(a=>a.y>0&&a.no===0),mx=A.filter(a=>a.y>0&&a.no>0&&a.y>=a.no),st=A.filter(a=>a.no>0&&a.no>a.y);
+  $('mixTop').innerHTML= n? `<p><b>Nocleg:</b> <span class="pill go">Domek: ${sd}</span><span class="pill mx">Hotel: ${sh}</span><span class="pill" style="background:var(--line)">Obojętne: ${n-sd-sh}</span></p><p><b>Ile dni:</b> ${Object.entries(LENS).map(([k,l])=>`<span class="pill go">${l}: ${P.filter(p=>p.len===k).length}</span>`).join('')}</p>
+    <p><b>Alkohol:</b> ${DRINKS.map(([k,l])=>[l,P.filter(p=>(p.drinks||[]).includes(k)).length]).sort((a,b)=>b[1]-a[1]).map(([l,c])=>`<span class="pill ${c?'go':''}" style="${c?'':'background:var(--line)'}">${l}: ${c}</span>`).join('')}</p>
+    <p><b>Pewniaki:</b> ${go.map(a=>`<span class="pill go">${a.l}</span>`).join('')||'<span class="note">brak</span>'}</p>
+    <p><b>Do dogadania:</b> ${mx.map(a=>`<span class="pill mx">${a.l}</span>`).join('')||'<span class="note">brak</span>'}</p>
+    <p><b>Raczej odpuszczamy:</b> ${st.map(a=>`<span class="pill st">${a.l}</span>`).join('')||'<span class="note">brak</span>'}</p>`:'';
+  const t=Math.max(1,n);
+  $('mix').innerHTML=A.map(a=>`<div class="mrow"><span>${a.l}</span><div class="bar"><i style="width:${a.y/t*100}%;background:var(--best)"></i><i style="flex:1"></i><i style="width:${a.no/t*100}%;background:var(--no)"></i></div><span class="note">${a.y} chce · ${a.no} nie</span></div>`).join('');
+  $('people').innerHTML=P.length?P.map(p=>`<span>${esc(p.name)}</span>`).join(''):'<span class="note" style="border:0">Nikt jeszcze</span>';
+  const N=P.filter(p=>p.other&&p.other.trim());
+  $('notes').innerHTML=N.length?N.map(p=>`<li><b>${esc(p.name)}:</b> ${esc(p.other)}</li>`).join(''):'<li class="note">Brak uwag.</li>';
+}
+
+// ---- organizer ----
+const LITERS={beer:[3,'puszek'],vclean:[0.25,'l'],vflav:[0.25,'l'],wine:[0.5,'butelki'],whisky:[0.1,'l']};
+const winKey=w=>w.s+'-'+w.e;
+function planDays(){const m=/^(\d+)-(\d+)$/.exec(plan.date||'');return m?[+m[1],+m[2]]:null}
+function drawFinal(){const pd=planDays();const el=$('final');
+  if(!pd&&!plan.stay&&!plan.place){el.hidden=true;return}
+  el.hidden=false;
+  const acts=(plan.acts||[]).map(k=>(ACTS.find(a=>a[0]===k)||[,''])[1]).filter(Boolean);
+  el.innerHTML='Ustalone: '+[pd?`<b>${esc(fmt(pd[0],pd[1]))}</b>`:'',plan.stay?esc(STAY[plan.stay]||''):'',plan.place?esc(plan.place):'',acts.length?esc(acts.join(', ')):''].filter(Boolean).join(' · ');
+}
+function fillOrgForm(){
+  const cur=plan.date||'';
+  const opts=lastTop.map(w=>[winKey(w),`${fmt(w.s,w.e)} (${w.can.length}/${people().length} osób)`]);
+  if(cur&&!opts.some(o=>o[0]===cur)){const pd=planDays();if(pd)opts.unshift([cur,fmt(pd[0],pd[1])])}
+  $('oDate').innerHTML='<option value="">Jeszcze nie wiadomo</option>'+opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+  if(!planDirty){$('oDate').value=cur;$('oStay').value=plan.stay||'';$('oPlace').value=plan.place||'';$('oExp').value=(plan.expected||[]).join('\n');
+    $('oActs').innerHTML=ACTS.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${(plan.acts||[]).includes(k)}">${l}</button>`).join('')}
+}
+function drawOrg(){
+  if(!isOrg)return;
+  fillOrgForm();
+  const P=people(),n=P.length,keys=Object.keys(all).filter(k=>all[k]&&all[k].name);
+  const exp=$('oExp').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const names=new Set(P.map(p=>p.name.trim().toLowerCase()));
+  const miss=exp.filter(x=>!names.has(x.toLowerCase()));
+  $('oMiss').innerHTML=exp.length?(miss.length?'<b>Jeszcze się nie wpisali:</b> '+miss.map(x=>`<span class="pill st">${esc(x)}</span>`).join(''):'<span class="pill go">Wszyscy z listy się wpisali</span>'):'<p class="note">Wpisz ekipę, a pokażę, kogo brakuje.</p>';
+  const pd=planDays();const len=pd?pd[1]-pd[0]+1:2;
+  const going=pd?P.filter(p=>{for(let d=pd[0];d<=pd[1];d++){const v=p.days?.[d];if(!v||v==='no')return false}return true}):P;
+  $('oShop').innerHTML=DRINKS.map(([k,l])=>{const c=going.filter(p=>(p.drinks||[]).includes(k)).length;if(!c)return '';
+    const [q,u]=LITERS[k];const tot=Math.ceil(c*len*q*10)/10;return `<div class="mrow"><span>${l}</span><span>${c} os.</span><b>${String(tot).replace('.',',')} ${u}</b></div>`}).join('')||'<p class="note">Nikt jeszcze nie wybrał alkoholu.</p>';
+  $('oShop').insertAdjacentHTML('afterbegin',`<p class="note">Liczone dla ${going.length} os. na ${len} dni${pd?'':' (termin jeszcze nieustalony)'}.</p>`);
+  $('oKpis').innerHTML=[[n,'wpisów'],[exp.length?`${exp.length-miss.length}/${exp.length}`:'—','ekipy się wpisało'],[pd?fmt(pd[0],pd[1]):'—','ustalony termin'],[pd?`${going.length}/${n}`:'—','może jechać w ustalonym terminie']]
+    .map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  const sd=k=>Object.values(all[k].days||{});
+  $('oList').innerHTML='<thead><tr><th>Imię</th><th>Dni</th><th>Ile dni</th><th>Nocleg</th><th>Alkohol</th><th>Uwagi</th><th></th></tr></thead><tbody>'+keys.map(k=>{const p=all[k];const v=sd(k);
+    return `<tr><td><b>${esc(p.name)}</b></td><td>${v.filter(x=>x==='best').length} najlepiej, ${v.filter(x=>x==='ok').length} może, ${v.filter(x=>x==='no').length} nie</td><td>${esc(LENS[p.len||'']||'')}</td><td>${esc(STAY[p.stay||'']||'')}</td><td>${esc((p.drinks||[]).map(d=>(DRINKS.find(x=>x[0]===d)||[,d])[1]).join(', '))}</td><td>${esc(p.other||'')}</td><td><button type="button" class="del" data-id="${esc(k)}">Usuń</button></td></tr>`}).join('')+'</tbody>';
+  // text summary
+  const top=lastTop.slice(0,3).map((w,i)=>`${i+1}. ${fmt(w.s,w.e)}: ${w.can.length}/${n} (${w.can.join(', ')})`);
+  const A=ACTS.map(([k,l])=>[l,P.filter(p=>p.acts?.[k]==='yes').length,P.filter(p=>p.acts?.[k]==='no').length]);
+  const D=DRINKS.map(([k,l])=>[l,P.filter(p=>(p.drinks||[]).includes(k)).length]).filter(x=>x[1]);
+  const st=[P.filter(p=>p.stay==='domek').length,P.filter(p=>p.stay==='hotel').length];
+  $('oText').value=[`HALINKA 2.0, podsumowanie (${n} os.)`,'',
+    pd?`Ustalony termin: ${fmt(pd[0],pd[1])}`:'Najlepsze terminy:',...(pd?[]:top),'',
+    plan.stay?`Nocleg: ${STAY[plan.stay]}`:`Nocleg: domek ${st[0]}, hotel ${st[1]}`,
+    'Ile dni: '+Object.entries(LENS).map(([k,l])=>`${l} ${P.filter(p=>p.len===k).length}`).join(', '),
+    plan.place?`Miejsce: ${plan.place}`:'',
+    'Aktywności (chce/nie): '+A.map(([l,y,no])=>`${l} ${y}/${no}`).join(', '),
+    D.length?'Alkohol: '+D.map(([l,c])=>`${l} ${c}`).join(', '):'',
+    miss.length?`Brakuje jeszcze: ${miss.join(', ')}`:''].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+}
+$('oActs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');planDirty=true});
+['oDate','oStay','oPlace','oExp'].forEach(id=>$(id).addEventListener('input',()=>{planDirty=true;if(id==='oExp')drawOrg()}));
+async function savePlan(np){
+  if(!getPin()){$('oStatus').textContent='Wpisz PIN prowadzącego.';$('oPin').focus();return}
+  $('oSave').disabled=true;$('oStatus').textContent='Zapisuję…';
+  try{const res=await call('plan',{pin:getPin(),plan:np});apply(res);plan=np;planDirty=false;$('oStatus').textContent='Zapisane, wszyscy widzą decyzję.';drawFinal();drawOrg()}
+  catch(e){$('oStatus').textContent=/pin/i.test(e.message)?'Zły PIN.':'Nie udało się zapisać decyzji.'}
+  $('oSave').disabled=false;
+}
+$('oSave').addEventListener('click',()=>savePlan({date:$('oDate').value,stay:$('oStay').value,place:$('oPlace').value.trim().slice(0,80),
+  acts:[...$('oActs').querySelectorAll('button[aria-pressed=true]')].map(b=>b.dataset.k),expected:$('oExp').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,60),updated:Date.now()}));
+$('oClear').addEventListener('click',()=>savePlan({expected:plan.expected||[],updated:Date.now()}));
+$('oList').addEventListener('click',async e=>{const b=e.target.closest('.del');if(!b)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Na pewno?';return}
+  b.disabled=true;try{apply(await call('del',{pin:getPin(),key:b.dataset.id}))}catch(err){b.textContent=/pin/i.test(err.message)?'Zły PIN':'Błąd';b.disabled=false}});
+$('oCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('oText').value);$('oCopySt').textContent='Skopiowane.'}catch(e){$('oText').select();$('oCopySt').textContent='Zaznaczyłem tekst, skopiuj go ręcznie.'}});
+
+function route(){isOrg=location.hash==='#prowadzacy';if(isOrg)drawOrg();const h=location.hash,dash=h==='#dashboard',org=h==='#prowadzacy'&&isOrg;
+  $('vOrg').hidden=!isOrg;$('tabOrg').setAttribute('aria-current',org?'page':'false');
+  if(org){$('vForm').hidden=true;$('tabDash').setAttribute('aria-current','false');$('tabForm').setAttribute('aria-current','false');$('vOrg').scrollIntoView?.({block:'start'});return}
+  $('vForm').hidden=dash;$('tabDash').setAttribute('aria-current',dash?'page':'false');$('tabForm').setAttribute('aria-current',dash?'false':'page');
+  if(dash)$('vDash').scrollIntoView?.({block:'start'})}
+addEventListener('hashchange',route);
+drawCal();drawActs();drawStay();drawLen();drawDrinks();drawSummary();route();
+
+// ---- shared storage ----
+function apply(res){
+  all={};(res.rows||[]).forEach(x=>{if(x&&x.name)all[keyOf(x.name)]=x});
+  if(res.plan&&!planDirty)plan=res.plan;
+  const mine=all[keyOf(me.name)];
+  if(mine&&!dirty&&!loadedOnce){loadedOnce=true;
+    me={name:mine.name||'',days:{...(mine.days||{})},acts:{...(mine.acts||{})},other:mine.other||'',stay:mine.stay||'',len:mine.len||'',drinks:[...(mine.drinks||[])]};
+    $('name').value=me.name;$('other').value=me.other;drawCal();drawActs();drawStay();drawLen();drawDrinks();
+    $('status').textContent='Wczytano Twoją zapisaną odpowiedź.';
+  }
+  $('conn').textContent=`Zapisy działają · ${people().length} w ekipie`;
+  drawSummary();drawFinal();drawOrg();
+}
+async function load(){try{apply(await call())}catch(e){$('conn').textContent='Nie udało się wczytać zapisów, odśwież stronę'}}
+load();setInterval(()=>{if(!document.hidden)load()},20000);
+}
+</script>
+</body>
+</html>
